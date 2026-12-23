@@ -4,53 +4,75 @@ import { checkLoBan388 } from './loban.js';
 export function renderAltarCanvas(canvas, state) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width = 960;
-  const h = canvas.height = 640;
+  const h = canvas.height = 660;
 
   const wood = WORKSHOP.woods.find(x => x.id === state.woodId) || WORKSHOP.woods[0];
   const txt = WORKSHOP.texts.find(x => x.id === state.textId) || WORKSHOP.texts[0];
   const fin = WORKSHOP.finishes.find(x => x.id === state.finishId) || WORKSHOP.finishes[0];
-  const loban = checkLoBan388(state.width);
 
-  // Nền tường phòng thờ ấm áp
+  const lbDtW = checkLoBan388(state.dtW);
+  const lbCdH = checkLoBan388(state.cdH);
+
+  // Nền tường phòng thờ
   ctx.fillStyle = '#1C1410';
   ctx.fillRect(0, 0, w, h);
 
-  // Khung Đại Tự ở giữa phía trên
-  const dtW = 540, dtH = 190, dtX = (w - dtW) / 2, dtY = 55;
-  drawWoodBoard(ctx, dtX, dtY, dtW, dtH, wood, fin.textColor);
+  // Tính tỷ lệ vẽ trực quan theo kích thước nhập
+  const dtWpx = Math.min(540, Math.max(360, state.dtW * 2.5));
+  const dtHpx = Math.min(210, Math.max(130, state.dtH * 2.5));
+  const dtX = (w - dtWpx) / 2;
+  const dtY = 55;
 
-  // Chữ Đại Tự
+  // Vẽ Đại Tự
+  drawWoodBoard(ctx, dtX, dtY, dtWpx, dtHpx, wood, fin.textColor);
   ctx.fillStyle = fin.textColor;
   ctx.textAlign = 'center';
-  ctx.font = 'bold 44px Georgia, serif';
-  ctx.fillText(txt.main, w / 2, dtY + 95);
+  ctx.font = 'bold 40px Georgia, serif';
+  ctx.fillText(txt.main, w / 2, dtY + dtHpx * 0.48);
   ctx.font = '24px serif';
-  ctx.fillText(txt.sub, w / 2, dtY + 145);
+  ctx.fillText(txt.sub, w / 2, dtY + dtHpx * 0.78);
 
-  // 2 Câu Đối hai bên
-  const cdW = 115, cdH = 390, cdY = 120;
-  drawWoodBoard(ctx, 50, cdY, cdW, cdH, wood, fin.textColor);
-  drawWoodBoard(ctx, w - 50 - cdW, cdY, cdW, cdH, wood, fin.textColor);
+  // Nhãn kích thước Đại Tự
+  ctx.fillStyle = '#A8A29E';
+  ctx.font = '14px sans-serif';
+  ctx.fillText(`Đại tự: ${state.dtW} × ${state.dtH} cm`, w / 2, dtY - 14);
 
-  drawVerticalText(ctx, txt.left, 50 + cdW / 2, cdY + 45, fin.textColor);
-  drawVerticalText(ctx, txt.right, w - 50 - cdW / 2, cdY + 45, fin.textColor);
+  // Vẽ 2 Câu Đối hai bên
+  const cdWpx = Math.min(125, Math.max(88, state.cdW * 3.8));
+  const cdHpx = Math.min(410, Math.max(300, state.cdH * 1.9));
+  const cdY = 115;
+
+  drawWoodBoard(ctx, 42, cdY, cdWpx, cdHpx, wood, fin.textColor);
+  drawWoodBoard(ctx, w - 42 - cdWpx, cdY, cdWpx, cdHpx, wood, fin.textColor);
+
+  drawVerticalText(ctx, txt.left, 42 + cdWpx / 2, cdY + 42, cdHpx - 60, fin.textColor);
+  drawVerticalText(ctx, txt.right, w - 42 - cdWpx / 2, cdY + 42, cdHpx - 60, fin.textColor);
+
+  // Nhãn kích thước Câu Đối
+  ctx.fillStyle = '#A8A29E';
+  ctx.font = '13px sans-serif';
+  ctx.fillText(`CĐ: ${state.cdH}×${state.cdW}cm`, 42 + cdWpx / 2, cdY - 12);
+  ctx.fillText(`CĐ: ${state.cdH}×${state.cdW}cm`, w - 42 - cdWpx / 2, cdY - 12);
 
   // Thanh thông số chân ảnh (Watermark thương hiệu)
   ctx.fillStyle = '#2B1D14';
-  ctx.fillRect(0, h - 92, w, 92);
+  ctx.fillRect(0, h - 100, w, 100);
   ctx.strokeStyle = '#D97706';
   ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, h - 92); ctx.lineTo(w, h - 92); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, h - 100); ctx.lineTo(w, h - 100); ctx.stroke();
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#FDE68A';
-  ctx.font = 'bold 22px sans-serif';
-  ctx.fillText(`${WORKSHOP.name.toUpperCase()} — ZALO: ${WORKSHOP.zaloDisplay}`, 28, h - 52);
+  ctx.font = 'bold 21px sans-serif';
+  ctx.fillText(`${WORKSHOP.name.toUpperCase()} — ZALO: ${WORKSHOP.zaloDisplay}`, 28, h - 62);
 
   ctx.fillStyle = '#E5E7EB';
-  ctx.font = '17px sans-serif';
-  const lobanTag = loban.good ? `Cung Đỏ: ${loban.name} (${loban.desc})` : `Cung Đen: ${loban.name}`;
-  ctx.fillText(`Rộng ${state.width}cm (${lobanTag}) | ${wood.name} | ${fin.name}`, 28, h - 20);
+  ctx.font = '16px sans-serif';
+  ctx.fillText(`Đại tự: ${state.dtW}×${state.dtH}cm (${lbDtW.good ? 'Cung Đỏ ' + lbDtW.name : 'Cung ' + lbDtW.name}) | Câu đối: ${state.cdH}×${state.cdW}cm (${lbCdH.good ? 'Cung Đỏ ' + lbCdH.name : 'Cung ' + lbCdH.name})`, 28, h - 35);
+
+  ctx.fillStyle = '#FCD34D';
+  ctx.font = '15px sans-serif';
+  ctx.fillText(`Chất liệu: ${wood.name} • Hoàn thiện: ${fin.name} • Chữ: ${txt.main}`, 28, h - 12);
 }
 
 function drawWoodBoard(ctx, x, y, w, h, wood, borderCol) {
@@ -65,17 +87,18 @@ function drawWoodBoard(ctx, x, y, w, h, wood, borderCol) {
   ctx.strokeRect(x + 8, y + 8, w - 16, h - 16);
 }
 
-function drawVerticalText(ctx, sentence, cx, startY, color) {
+function drawVerticalText(ctx, sentence, cx, startY, availH, color) {
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
-  ctx.font = 'bold 18px serif';
+  ctx.font = 'bold 17px serif';
   const words = sentence.split(' ');
-  words.forEach((word, i) => ctx.fillText(word, cx, startY + i * 44));
+  const step = Math.min(44, availH / Math.max(1, words.length - 1));
+  words.forEach((word, i) => ctx.fillText(word, cx, startY + i * step));
 }
 
-export function downloadCanvasPNG(canvas, width, woodId) {
+export function downloadCanvasPNG(canvas, state) {
   const link = document.createElement('a');
-  link.download = `DoGoTruongVinh_${width}cm_${woodId}.png`;
+  link.download = `DoGoTruongVinh_DT${state.dtW}x${state.dtH}_CD${state.cdH}x${state.cdW}_${state.woodId}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
