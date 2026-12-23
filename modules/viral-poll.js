@@ -8,7 +8,8 @@ export function addOptionToCompare(state) {
   const wood = WORKSHOP.woods.find(w => w.id === state.woodId).name;
   const text = WORKSHOP.texts.find(t => t.id === state.textId).main;
   const fin = WORKSHOP.finishes.find(f => f.id === state.finishId).name;
-  compareList.push({ ...state, label: `${wood} • ${fin} • ${text} (${state.width}cm)` });
+  const label = `${wood} • ${fin} • ${text} (ĐT ${state.dtW}×${state.dtH} | CĐ ${state.cdH}×${state.cdW}cm)`;
+  compareList.push({ ...state, label });
   renderCompareTray();
 }
 
@@ -20,7 +21,7 @@ export function renderCompareTray() {
     return;
   }
   el.innerHTML = compareList.map((item, idx) => `
-    <div class="flex justify-between items-center bg-stone-800 p-2 rounded border border-amber-700/40 text-sm">
+    <div class="flex justify-between items-center bg-stone-800 p-2 rounded border border-amber-700/40 text-xs">
       <span><strong>PA ${idx + 1}:</strong> ${item.label}</span>
       <button onclick="window.removeCompare(${idx})" class="text-red-400 hover:underline ml-2">Xóa</button>
     </div>
@@ -65,7 +66,7 @@ export async function loadPollView(pollId) {
               <input type="radio" name="voteOpt" value="${i}" class="accent-amber-500">
               <span class="text-sm font-medium">Phương án ${i + 1}: ${opt.label}</span>
             </div>
-            <span class="text-xs bg-amber-900/60 text-amber-300 px-2 py-1 rounded">${counts[i]} phiếu</span>
+            <span class="text-xs bg-amber-900/60 text-amber-300 px-2 py-1 rounded whitespace-nowrap ml-2">${counts[i]} phiếu</span>
           </label>
         `).join('')}
       </div>
