@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đồ Gỗ Trường Vinh — Phối Mẫu Gian Thờ & Bình Chọn Dòng Họ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-950 text-stone-100 min-h-screen font-sans">
+  <header class="border-b border-amber-800/50 bg-stone-900/90 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div>
+        <h1 class="text-lg font-bold text-amber-400">ĐỒ GỖ TRƯỜNG VINH</h1>
+        <p class="text-xs text-stone-400">Phối Mẫu Đại Tự • Lỗ Ban 38.8cm • Zalo 0916.597.203</p>
+      </div>
+      <nav class="flex gap-2 text-xs">
+        <button data-tab="tabStudio" class="tab-btn bg-amber-600 px-3 py-1.5 rounded font-semibold">Phối Mẫu</button>
+        <button data-tab="tabAdmin" class="tab-btn bg-stone-800 px-3 py-1.5 rounded">Quản Trị</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <!-- Khu vực hiển thị khi mở link Bình Chọn (?poll=...) -->
+    <div id="activePollView"></div>
+
+    <!-- TAB 1: STUDIO PHỐI MẪU -->
+    <section id="tabStudio" class="grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 space-y-4">
+        <canvas id="altarCanvas" class="w-full rounded-xl border border-amber-700/50 shadow-2xl"></canvas>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnDownloadPNG" class="bg-amber-600 hover:bg-amber-500 px-4 py-2 rounded font-semibold text-sm">Tải Ảnh Phối Cảnh (PNG)</button>
+          <button id="btnAddCompare" class="bg-stone-800 hover:bg-stone-700 border border-amber-600/50 px-4 py-2 rounded text-sm">+ Thêm vào Bình Chọn Gia Đình</button>
+        </div>
+
+        <!-- Khay tạo Bình Chọn Gia Đình -->
+        <div class="bg-stone-900 p-4 rounded-xl border border-stone-800">
+          <h3 class="font-bold text-amber-400 text-sm mb-2">Phòng Bình Chọn Gia Đình / Dòng Họ (Chọn 2–3 phương án)</h3>
+          <div id="compareTray" class="space-y-2 mb-3"></div>
+          <div class="grid sm:grid-cols-2 gap-2 mb-2">
+            <input id="custName" placeholder="Tên gia chủ" class="bg-stone-800 p-2 rounded text-sm border border-stone-700">
+            <input id="custPhone" placeholder="SĐT Zalo nhận đặc quyền" class="bg-stone-800 p-2 rounded text-sm border border-stone-700">
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSaveLead" class="bg-emerald-700 hover:bg-emerald-600 px-3 py-2 rounded text-sm font-medium">Lưu Mẫu & Nhận Tư Vấn</button>
+            <button id="btnCreatePoll" class="bg-amber-700 hover:bg-amber-600 px-3 py-2 rounded text-sm font-medium">Tạo Link Bình Chọn</button>
+          </div>
+          <div id="pollShareBox"></div>
+        </div>
+      </div>
+
+      <!-- Bảng điều khiển thông số -->
+      <div class="lg:col-span-5 bg-stone-900 p-5 rounded-xl border border-stone-800 space-y-4 h-fit">
+        <div>
+          <label class="text-xs text-stone-400 block mb-1">Chiều rộng gian thờ / Đại tự (cm)</label>
+          <div class="flex gap-2">
+            <input id="inpWidth" type="number" value="197" class="w-full bg-stone-800 p-2 rounded border border-stone-700">
+            <button id="btnFixLoBan" class="bg-amber-700 px-3 rounded text-xs whitespace-nowrap">Căn Cung Đỏ</button>
+          </div>
+          <p id="lobanResult" class="text-xs mt-1"></p>
+        </div>
+        <div>
+          <label class="text-xs text-stone-400 block mb-1">Chất liệu gỗ chủ lực</label>
+          <select id="selWood" class="w-full bg-stone-800 p-2 rounded border border-stone-700 text-sm"></select>
+        </div>
+        <div>
+          <label class="text-xs text-stone-400 block mb-1">Bộ chữ Đại Tự – Câu Đối</label>
+          <select id="selText" class="w-full bg-stone-800 p-2 rounded border border-stone-700 text-sm"></select>
+        </div>
+        <div>
+          <label class="text-xs text-stone-400 block mb-1">Kiểu hoàn thiện</label>
+          <select id="selFinish" class="w-full bg-stone-800 p-2 rounded border border-stone-700 text-sm"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUẢN TRỊ XƯỞNG -->
+    <section id="tabAdmin" class="hidden">
+      <div id="adminLoginBox" class="max-w-sm mx-auto bg-stone-900 p-6 rounded-xl border border-stone-800">
+        <h2 class="text-lg font-bold text-amber-400 mb-3">Đăng Nhập Quản Trị (SHA-256)</h2>
+        <input id="adminPassInput" type="password" placeholder="Nhập mật khẩu quản trị..." class="w-full bg-stone-800 p-2.5 rounded border border-stone-700 mb-3">
+        <button id="btnAdminLogin" class="w-full bg-amber-600 hover:bg-amber-500 py-2 rounded font-semibold">Xác Thực Qua Google Sheet</button>
+      </div>
+      <div id="adminDashboard" class="hidden bg-stone-900 p-5 rounded-xl border border-stone-800">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="font-bold text-amber-400">Danh Sách Khách Hàng Phối Mẫu</h2>
+          <button id="btnExportCSV" class="bg-emerald-700 px-3 py-1.5 rounded text-xs font-semibold">Xuất Excel (CSV)</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="bg-stone-800 text-xs text-stone-400">
+              <tr><th class="p-2">Thời gian</th><th class="p-2">Khách hàng</th><th class="p-2">Nhu cầu</th><th class="p-2">Nguồn</th><th class="p-2">Liên hệ</th></tr>
+            </thead>
+            <tbody id="leadsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { WORKSHOP } from './config/workshop.js';
+    import { checkLoBan388, findNearestGoodSize } from './modules/loban.js';
+    import { renderAltarCanvas, downloadCanvasPNG } from './modules/renderer.js';
+    import { callApi } from './modules/api.js';
+    import { addOptionToCompare, createFamilyPoll, loadPollView, renderCompareTray } from './modules/viral-poll.js';
+    import { initAdminModule } from './modules/admin.js';
+
+    const params = new URLSearchParams(location.search);
+    const state = { width: 197, woodId: 'gu', textId: 'dlq', finishId: 'thepvang' };
+    const canvas = document.getElementById('altarCanvas');
+
+    // Nạp dropdown
+    document.getElementById('selWood').innerHTML = WORKSHOP.woods.map(w => `<option value="${w.id}">${w.name} (${w.note})</option>`).join('');
+    document.getElementById('selText').innerHTML = WORKSHOP.texts.map(t => `<option value="${t.id}">${t.main}</option>`).join('');
+    document.getElementById('selFinish').innerHTML = WORKSHOP.finishes.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+    document.getElementById('selWood').value = state.woodId;
+
+    function updateUI() {
+      const lb = checkLoBan388(state.width);
+      const lbEl = document.getElementById('lobanResult');
+      lbEl.textContent = lb.good ? `Cung Đỏ: ${lb.name} — ${lb.desc}` : `Cung Đen: ${lb.name} — Nên bấm Căn Cung Đỏ`;
+      lbEl.className = `text-xs mt-1 ${lb.good ? 'text-emerald-400' : 'text-red-400'}`;
+      renderAltarCanvas(canvas, state);
+    }
+
+    document.getElementById('inpWidth').oninput = e => { state.width = Number(e.target.value) || 197; updateUI(); };
+    document.getElementById('selWood').onchange = e => { state.woodId = e.target.value; updateUI(); };
+    document.getElementById('selText').onchange = e => { state.textId = e.target.value; updateUI(); };
+    document.getElementById('selFinish').onchange = e => { state.finishId = e.target.value; updateUI(); };
+    document.getElementById('btnFixLoBan').onclick = () => {
+      state.width = findNearestGoodSize(state.width);
+      document.getElementById('inpWidth').value = state.width;
+      updateUI();
+    };
+
+    document.getElementById('btnDownloadPNG').onclick = () => downloadCanvasPNG(canvas, state.width, state.woodId);
+    document.getElementById('btnAddCompare').onclick = () => addOptionToCompare(state);
+    document.getElementById('btnCreatePoll').onclick = () => createFamilyPoll(document.getElementById('custName').value, document.getElementById('custPhone').value);
+
+    document.getElementById('btnSaveLead').onclick = async () => {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      if (!name || !phone) return alert('Vui lòng nhập Tên và SĐT Zalo.');
+      const res = await callApi('save_lead', {
+        name, phone, width: state.width,
+        wood: WORKSHOP.woods.find(w => w.id === state.woodId).name,
+        text: WORKSHOP.texts.find(t => t.id === state.textId).main,
+        ref: params.get('ref') || '', ctv: params.get('ctv') || ''
+      });
+      if (res.ok) alert('Đã lưu mẫu thành công! Xưởng sẽ gửi báo giá chi tiết qua Zalo.');
+    };
+
+    // Chuyển tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.getElementById('tabStudio').classList.toggle('hidden', btn.dataset.tab !== 'tabStudio');
+        document.getElementById('tabAdmin').classList.toggle('hidden', btn.dataset.tab !== 'tabAdmin');
+      };
+    });
+
+    if (params.get('poll')) loadPollView(params.get('poll'));
+    renderCompareTray();
+    initAdminModule();
+    updateUI();
+  </script>
+</body>
+</html>
