@@ -11,7 +11,7 @@
     <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
       <div>
         <h1 class="text-lg font-bold text-amber-400">ĐỒ GỖ TRƯỜNG VINH</h1>
-        <p class="text-xs text-stone-400">Phối Mẫu Đại Tự • Lỗ Ban 38.8cm • Zalo 0916.597.203</p>
+        <p class="text-xs text-stone-400">Phối Mẫu Đại Tự • Câu Đối • Lỗ Ban 38.8cm • Zalo 0916.597.203</p>
       </div>
       <nav class="flex gap-2 text-xs">
         <button data-tab="tabStudio" class="tab-btn bg-amber-600 px-3 py-1.5 rounded font-semibold">Phối Mẫu</button>
@@ -21,7 +21,6 @@
   </header>
 
   <main class="max-w-5xl mx-auto px-4 py-6">
-    <!-- Khu vực hiển thị khi mở link Bình Chọn (?poll=...) -->
     <div id="activePollView"></div>
 
     <!-- TAB 1: STUDIO PHỐI MẪU -->
@@ -51,14 +50,54 @@
 
       <!-- Bảng điều khiển thông số -->
       <div class="lg:col-span-5 bg-stone-900 p-5 rounded-xl border border-stone-800 space-y-4 h-fit">
+        <!-- Gợi ý nhanh theo bàn thờ -->
         <div>
-          <label class="text-xs text-stone-400 block mb-1">Chiều rộng gian thờ / Đại tự (cm)</label>
-          <div class="flex gap-2">
-            <input id="inpWidth" type="number" value="197" class="w-full bg-stone-800 p-2 rounded border border-stone-700">
-            <button id="btnFixLoBan" class="bg-amber-700 px-3 rounded text-xs whitespace-nowrap">Căn Cung Đỏ</button>
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="text-xs text-stone-400">Chọn nhanh theo chiều rộng bàn thờ</label>
+            <button id="btnFixLoBan" class="bg-amber-700 hover:bg-amber-600 px-2.5 py-1 rounded text-xs font-medium">Căn Cung Đỏ 4 Chiều</button>
           </div>
-          <p id="lobanResult" class="text-xs mt-1"></p>
+          <div class="grid grid-cols-4 gap-1.5 text-xs">
+            <button data-preset="155,61,155,25" class="preset-btn bg-stone-800 hover:bg-amber-800/60 py-1.5 rounded border border-stone-700">1m55</button>
+            <button data-preset="175,61,175,27" class="preset-btn bg-stone-800 hover:bg-amber-800/60 py-1.5 rounded border border-stone-700">1m75</button>
+            <button data-preset="197,67,197,27" class="preset-btn bg-amber-900/50 hover:bg-amber-800/60 py-1.5 rounded border border-amber-600">1m97</button>
+            <button data-preset="217,67,217,28" class="preset-btn bg-stone-800 hover:bg-amber-800/60 py-1.5 rounded border border-stone-700">2m17</button>
+          </div>
         </div>
+
+        <!-- Kích thước Đại Tự -->
+        <div class="p-3 bg-stone-950/60 rounded-lg border border-stone-800 space-y-2">
+          <p class="text-xs font-semibold text-amber-400">Kích thước Đại Tự / Hoành Phi (cm)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-stone-400">Chiều Rộng</label>
+              <input id="inpDtW" type="number" value="197" class="w-full bg-stone-800 p-1.5 rounded border border-stone-700 text-sm">
+              <p id="lbDtW" class="text-[11px] mt-0.5"></p>
+            </div>
+            <div>
+              <label class="text-[11px] text-stone-400">Chiều Cao</label>
+              <input id="inpDtH" type="number" value="67" class="w-full bg-stone-800 p-1.5 rounded border border-stone-700 text-sm">
+              <p id="lbDtH" class="text-[11px] mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kích thước Câu Đối -->
+        <div class="p-3 bg-stone-950/60 rounded-lg border border-stone-800 space-y-2">
+          <p class="text-xs font-semibold text-amber-400">Kích thước Đôi Câu Đối (cm)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-stone-400">Chiều Cao</label>
+              <input id="inpCdH" type="number" value="197" class="w-full bg-stone-800 p-1.5 rounded border border-stone-700 text-sm">
+              <p id="lbCdH" class="text-[11px] mt-0.5"></p>
+            </div>
+            <div>
+              <label class="text-[11px] text-stone-400">Chiều Rộng</label>
+              <input id="inpCdW" type="number" value="27" class="w-full bg-stone-800 p-1.5 rounded border border-stone-700 text-sm">
+              <p id="lbCdW" class="text-[11px] mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
         <div>
           <label class="text-xs text-stone-400 block mb-1">Chất liệu gỗ chủ lực</label>
           <select id="selWood" class="w-full bg-stone-800 p-2 rounded border border-stone-700 text-sm"></select>
@@ -107,34 +146,66 @@
     import { initAdminModule } from './modules/admin.js';
 
     const params = new URLSearchParams(location.search);
-    const state = { width: 197, woodId: 'gu', textId: 'dlq', finishId: 'thepvang' };
+    const state = { dtW: 197, dtH: 67, cdH: 197, cdW: 27, woodId: 'gu', textId: 'dlq', finishId: 'thepvang' };
     const canvas = document.getElementById('altarCanvas');
 
-    // Nạp dropdown
     document.getElementById('selWood').innerHTML = WORKSHOP.woods.map(w => `<option value="${w.id}">${w.name} (${w.note})</option>`).join('');
     document.getElementById('selText').innerHTML = WORKSHOP.texts.map(t => `<option value="${t.id}">${t.main}</option>`).join('');
     document.getElementById('selFinish').innerHTML = WORKSHOP.finishes.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
     document.getElementById('selWood').value = state.woodId;
 
+    function setLoBanBadge(elId, cm) {
+      const lb = checkLoBan388(cm);
+      const el = document.getElementById(elId);
+      el.textContent = lb.good ? `✓ Cung Đỏ: ${lb.name}` : `✕ Cung Đen: ${lb.name}`;
+      el.className = `text-[11px] mt-0.5 ${lb.good ? 'text-emerald-400' : 'text-red-400'}`;
+    }
+
     function updateUI() {
-      const lb = checkLoBan388(state.width);
-      const lbEl = document.getElementById('lobanResult');
-      lbEl.textContent = lb.good ? `Cung Đỏ: ${lb.name} — ${lb.desc}` : `Cung Đen: ${lb.name} — Nên bấm Căn Cung Đỏ`;
-      lbEl.className = `text-xs mt-1 ${lb.good ? 'text-emerald-400' : 'text-red-400'}`;
+      setLoBanBadge('lbDtW', state.dtW);
+      setLoBanBadge('lbDtH', state.dtH);
+      setLoBanBadge('lbCdH', state.cdH);
+      setLoBanBadge('lbCdW', state.cdW);
       renderAltarCanvas(canvas, state);
     }
 
-    document.getElementById('inpWidth').oninput = e => { state.width = Number(e.target.value) || 197; updateUI(); };
-    document.getElementById('selWood').onchange = e => { state.woodId = e.target.value; updateUI(); };
-    document.getElementById('selText').onchange = e => { state.textId = e.target.value; updateUI(); };
-    document.getElementById('selFinish').onchange = e => { state.finishId = e.target.value; updateUI(); };
+    // Bắt sự kiện 4 ô kích thước
+    document.getElementById('inpDtW').oninput = e => { state.dtW = Number(e.target.value) || 197; updateUI(); };
+    document.getElementById('inpDtH').oninput = e => { state.dtH = Number(e.target.value) || 67; updateUI(); };
+    document.getElementById('inpCdH').oninput = e => { state.cdH = Number(e.target.value) || 197; updateUI(); };
+    document.getElementById('inpCdW').oninput = e => { state.cdW = Number(e.target.value) || 27; updateUI(); };
+
+    // Chọn nhanh preset bàn thờ
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.onclick = () => {
+        const [dtW, dtH, cdH, cdW] = btn.dataset.preset.split(',').map(Number);
+        Object.assign(state, { dtW, dtH, cdH, cdW });
+        document.getElementById('inpDtW').value = dtW;
+        document.getElementById('inpDtH').value = dtH;
+        document.getElementById('inpCdH').value = cdH;
+        document.getElementById('inpCdW').value = cdW;
+        updateUI();
+      };
+    });
+
+    // Tự căn Cung Đỏ cả 4 chiều
     document.getElementById('btnFixLoBan').onclick = () => {
-      state.width = findNearestGoodSize(state.width);
-      document.getElementById('inpWidth').value = state.width;
+      state.dtW = findNearestGoodSize(state.dtW);
+      state.dtH = findNearestGoodSize(state.dtH);
+      state.cdH = findNearestGoodSize(state.cdH);
+      state.cdW = findNearestGoodSize(state.cdW);
+      document.getElementById('inpDtW').value = state.dtW;
+      document.getElementById('inpDtH').value = state.dtH;
+      document.getElementById('inpCdH').value = state.cdH;
+      document.getElementById('inpCdW').value = state.cdW;
       updateUI();
     };
 
-    document.getElementById('btnDownloadPNG').onclick = () => downloadCanvasPNG(canvas, state.width, state.woodId);
+    document.getElementById('selWood').onchange = e => { state.woodId = e.target.value; updateUI(); };
+    document.getElementById('selText').onchange = e => { state.textId = e.target.value; updateUI(); };
+    document.getElementById('selFinish').onchange = e => { state.finishId = e.target.value; updateUI(); };
+
+    document.getElementById('btnDownloadPNG').onclick = () => downloadCanvasPNG(canvas, state);
     document.getElementById('btnAddCompare').onclick = () => addOptionToCompare(state);
     document.getElementById('btnCreatePoll').onclick = () => createFamilyPoll(document.getElementById('custName').value, document.getElementById('custPhone').value);
 
@@ -143,7 +214,8 @@
       const phone = document.getElementById('custPhone').value.trim();
       if (!name || !phone) return alert('Vui lòng nhập Tên và SĐT Zalo.');
       const res = await callApi('save_lead', {
-        name, phone, width: state.width,
+        name, phone,
+        width: `ĐT ${state.dtW}x${state.dtH} | CĐ ${state.cdH}x${state.cdW}`,
         wood: WORKSHOP.woods.find(w => w.id === state.woodId).name,
         text: WORKSHOP.texts.find(t => t.id === state.textId).main,
         ref: params.get('ref') || '', ctv: params.get('ctv') || ''
@@ -151,7 +223,6 @@
       if (res.ok) alert('Đã lưu mẫu thành công! Xưởng sẽ gửi báo giá chi tiết qua Zalo.');
     };
 
-    // Chuyển tab
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.onclick = () => {
         document.getElementById('tabStudio').classList.toggle('hidden', btn.dataset.tab !== 'tabStudio');
