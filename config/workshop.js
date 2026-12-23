@@ -2,8 +2,7 @@ export const WORKSHOP = {
   name: 'Đồ Gỗ Trường Vinh',
   zalo: '0916597203',
   zaloDisplay: '0916.597.203',
-  // Dán URL Web App sau khi Deploy Apps Script vào đây.
-  // Để trống chuỗi "" để chạy chế độ Demo Offline (lưu trên trình duyệt).
+  // URL Web App sau khi Deploy Apps Script
   apiUrl: 'https://script.google.com/macros/s/AKfycbwP3Y2s-bFkPecQEWKgG_y1zCRs0qxz1k-r_ARsQE970DRoqJVW8fgdvdjt3ruln_i-/exec',
 
   woods: [
@@ -25,5 +24,13 @@ export const WORKSHOP = {
     { id: 'thepvang', name: 'Sơn son thếp vàng', textColor: '#FDE047' },
     { id: 'pu', name: 'PU giữ vân gỗ trần', textColor: '#F5D08A' },
     { id: 'vecni', name: 'Đánh Vecni giả cổ', textColor: '#EAB308' }
+  ],
+
+  perks: [
+    { target: 1, title: 'Mốc 1: Cẩm nang soi gỗ & Nghi thức treo', desc: 'Phân biệt gỗ thật tránh pha rác + hướng dẫn treo Đại Tự – Câu Đối chuẩn phong tục.' },
+    { target: 3, title: 'Mốc 2: Ghép mẫu vào ảnh phòng thờ thật', desc: 'Gửi ảnh tường nhà bạn, xưởng ghép phối cảnh 3D trực tiếp để cả nhà dễ hình dung.' },
+    { target: 5, title: 'Mốc 3: Thiết kế chữ & Khắc Lạc Khoản riêng', desc: 'Lên mẫu chữ riêng theo tên Dòng Họ/Chi Phái và khắc năm lập miễn phí.' },
+    { target: 8, title: 'Mốc 4: Chọn phôi gỗ mộc qua Video Call', desc: 'Trực tiếp duyệt tấm gỗ mộc không rác, không nứt và ký tên lên phôi trước khi đục.' },
+    { target: 12, title: 'Mốc 5: Quà gỗ Thư Pháp / Nâng cấp thếp vàng', desc: 'Tặng biển gỗ chữ Phúc–Tâm–Nhẫn để bàn hoặc nâng cấp gói thếp vàng khi đặt hàng.' }
   ]
 };
