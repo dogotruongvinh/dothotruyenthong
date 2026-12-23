@@ -46,6 +46,9 @@
           </div>
           <div id="pollShareBox"></div>
         </div>
+
+        <!-- Bảng 5 Đặc Quyền Chế Tác -->
+        <div id="perksBox"></div>
       </div>
 
       <!-- Bảng điều khiển thông số -->
@@ -169,13 +172,11 @@
       renderAltarCanvas(canvas, state);
     }
 
-    // Bắt sự kiện 4 ô kích thước
     document.getElementById('inpDtW').oninput = e => { state.dtW = Number(e.target.value) || 197; updateUI(); };
     document.getElementById('inpDtH').oninput = e => { state.dtH = Number(e.target.value) || 67; updateUI(); };
     document.getElementById('inpCdH').oninput = e => { state.cdH = Number(e.target.value) || 197; updateUI(); };
     document.getElementById('inpCdW').oninput = e => { state.cdW = Number(e.target.value) || 27; updateUI(); };
 
-    // Chọn nhanh preset bàn thờ
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.onclick = () => {
         const [dtW, dtH, cdH, cdW] = btn.dataset.preset.split(',').map(Number);
@@ -188,7 +189,6 @@
       };
     });
 
-    // Tự căn Cung Đỏ cả 4 chiều
     document.getElementById('btnFixLoBan').onclick = () => {
       state.dtW = findNearestGoodSize(state.dtW);
       state.dtH = findNearestGoodSize(state.dtH);
@@ -229,6 +229,32 @@
         document.getElementById('tabAdmin').classList.toggle('hidden', btn.dataset.tab !== 'tabAdmin');
       };
     });
+
+    // Hiển thị bảng 5 Đặc Quyền Chế Tác
+    const perksBox = document.getElementById('perksBox');
+    if (perksBox && WORKSHOP.perks) {
+      perksBox.innerHTML = `
+        <div class="bg-stone-900 p-4 rounded-xl border border-amber-700/40">
+          <h3 class="font-bold text-amber-400 text-sm mb-1">Đặc Quyền Chế Tác Khi Chia Sẻ Xin Ý Kiến Gia Đình</h3>
+          <p class="text-xs text-stone-400 mb-3">Chia sẻ mẫu hoặc link bình chọn vào nhóm Zalo gia đình/dòng họ để nhận ưu đãi theo mốc:</p>
+          <div class="space-y-2">
+            ${WORKSHOP.perks.map(p => {
+              const msg = encodeURIComponent(`Chào Đồ Gỗ Trường Vinh, tôi quan tâm đến "${p.title}", nhờ xưởng tư vấn giúp.`);
+              return `
+                <div class="p-2.5 rounded-lg bg-stone-950/60 border border-stone-800 flex justify-between items-center gap-3 text-xs">
+                  <div>
+                    <p class="font-semibold text-amber-300">${p.title}</p>
+                    <p class="text-[11px] text-stone-400 mt-0.5">${p.desc}</p>
+                  </div>
+                  <a target="_blank" href="https://zalo.me/${WORKSHOP.zalo}?text=${msg}"
+                    class="bg-amber-700/80 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded whitespace-nowrap text-[11px] font-medium">
+                    Mốc ${p.target} lượt
+                  </a>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
 
     if (params.get('poll')) loadPollView(params.get('poll'));
     renderCompareTray();
